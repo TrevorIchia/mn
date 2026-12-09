@@ -26,6 +26,28 @@ import androidx.core.view.WindowInsetsControllerCompat
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
+
+    companion object {
+        // Keeps the whole fixed-size cabinet visible (letterbox instead of cropping).
+        private const val FIT_SCRIPT = """
+            (function() {
+              function fit() {
+                var el = document.querySelector('main[data-purpose="industrial-cabinet-container"]');
+                if (!el) return;
+                el.style.width = '1250px';
+                el.style.height = '770px';
+                var s = Math.min(window.innerWidth / 1250, window.innerHeight / 770);
+                el.style.transformOrigin = 'center center';
+                el.style.transform = 'scale(' + s + ')';
+              }
+              fit();
+              setTimeout(fit, 50);
+              setTimeout(fit, 300);
+              window.addEventListener('resize', fit);
+              window.addEventListener('orientationchange', fit);
+            })();
+        """
+    }
     private var webAppInterface: WebAppInterface? = null
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -57,7 +79,7 @@ class MainActivity : AppCompatActivity() {
                 mediaPlaybackRequiresUserGesture = false
                 cacheMode = WebSettings.LOAD_NO_CACHE
                 useWideViewPort = true
-                loadWithOverviewMode = true
+                loadWithOverviewMode = false
                 builtInZoomControls = false
                 displayZoomControls = false
             }
@@ -65,7 +87,14 @@ class MainActivity : AppCompatActivity() {
             isHorizontalScrollBarEnabled = false
             overScrollMode = View.OVER_SCROLL_NEVER
             setBackgroundColor(0xFF0C0D10.toInt()) // Matches console mine-bg
-            webViewClient = WebViewClient()
+            webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    super.onPageFinished(view, url)
+                    // Fit the fixed 1250x770 industrial panel to any tablet aspect ratio
+                    view?.evaluateJavascript(FIT_SCRIPT, null)
+                    view?.postDelayed({ view?.evaluateJavascript(FIT_SCRIPT, null) }, 350)
+                }
+            }
             webChromeClient = WebChromeClient()
         }
 
