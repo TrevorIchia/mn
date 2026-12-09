@@ -34,6 +34,8 @@ class MainActivity : AppCompatActivity() {
               function fit() {
                 var el = document.querySelector('main[data-purpose="industrial-cabinet-container"]');
                 if (!el) return;
+                el.style.maxWidth = 'none';
+                el.style.flexShrink = '0';
                 el.style.width = '1250px';
                 el.style.height = '770px';
                 var w = window.innerWidth || document.documentElement.clientWidth || 1250;
@@ -109,15 +111,7 @@ class MainActivity : AppCompatActivity() {
         webView.addJavascriptInterface(webAppInterface!!, "AndroidBridge")
 
         // 7. Load local offline assets
-        try {
-            // Feed the page a fixed 1250px viewport (the design's native width) without editing the asset.
-            val html = assets.open("index.html").bufferedReader().use { it.readText() }
-                .replace("width=device-width, initial-scale=1.0", "width=1250, initial-scale=1.0")
-            webView.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null)
-        } catch (e: Exception) {
-            Log.w("RefugeKiosk", "Falling back to direct asset load: ${e.message}")
-            webView.loadUrl("file:///android_asset/index.html")
-        }
+        webView.loadUrl("file:///android_asset/index.html")
 
         setContentView(webView)
 
