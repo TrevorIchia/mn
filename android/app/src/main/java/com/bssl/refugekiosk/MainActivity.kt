@@ -20,6 +20,8 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsControllerCompat
 
 class MainActivity : AppCompatActivity() {
 
@@ -36,8 +38,7 @@ class MainActivity : AppCompatActivity() {
         // 2. Keep Screen Always On (never sleep or dim during emergency)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
-        // 3. Immersive sticky fullscreen
-        setupImmersiveFullscreen()
+        // 3. Immersive sticky fullscreen (applied after setContentView)
 
         // 4. Intercept Back Button to prevent accidental exit
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -76,6 +77,9 @@ class MainActivity : AppCompatActivity() {
         webView.loadUrl("file:///android_asset/index.html")
 
         setContentView(webView)
+
+        // 7.1 Immersive fullscreen after the window content exists
+        setupImmersiveFullscreen()
 
         // 8. Enforce LockTask / Kiosk Mode
         enforceKioskLock()
@@ -151,12 +155,10 @@ class MainActivity : AppCompatActivity() {
     private fun setupImmersiveFullscreen() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             window.setDecorFitsSystemWindows(false)
-            val controller = window.insetsController
-            if (controller != null) {
-                controller.hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
-                controller.systemBarsBehavior =
-                    WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            }
+            val controller = WindowCompat.getInsetsController(window, window.decorView)
+            controller.hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
+            controller.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         } else {
             @Suppress("DEPRECATION")
             window.decorView.systemUiVisibility = (
