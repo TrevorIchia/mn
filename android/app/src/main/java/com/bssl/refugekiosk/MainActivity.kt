@@ -36,15 +36,21 @@ class MainActivity : AppCompatActivity() {
                 if (!el) return;
                 el.style.width = '1250px';
                 el.style.height = '770px';
-                var s = Math.min(window.innerWidth / 1250, window.innerHeight / 770);
+                var w = window.innerWidth || document.documentElement.clientWidth || 1250;
+                var h = window.innerHeight || document.documentElement.clientHeight || 800;
+                var s = Math.min(w / 1250, h / 770);
+                if (!isFinite(s) || s <= 0) return;
                 el.style.transformOrigin = 'center center';
                 el.style.transform = 'scale(' + s + ')';
               }
               fit();
               setTimeout(fit, 50);
               setTimeout(fit, 300);
+              setTimeout(fit, 1000);
               window.addEventListener('resize', fit);
               window.addEventListener('orientationchange', fit);
+              document.addEventListener('visibilitychange', fit);
+              window.addEventListener('pageshow', fit);
             })();
         """
     }
@@ -103,7 +109,15 @@ class MainActivity : AppCompatActivity() {
         webView.addJavascriptInterface(webAppInterface!!, "AndroidBridge")
 
         // 7. Load local offline assets
-        webView.loadUrl("file:///android_asset/index.html")
+        try {
+            // Feed the page a fixed 1250px viewport (the design's native width) without editing the asset.
+            val html = assets.open("index.html").bufferedReader().use { it.readText() }
+                .replace("width=device-width, initial-scale=1.0", "width=1250, initial-scale=1.0")
+            webView.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null)
+        } catch (e: Exception) {
+            Log.w("RefugeKiosk", "Falling back to direct asset load: ${e.message}")
+            webView.loadUrl("file:///android_asset/index.html")
+        }
 
         setContentView(webView)
 
