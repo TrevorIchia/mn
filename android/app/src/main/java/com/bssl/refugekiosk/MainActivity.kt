@@ -79,7 +79,7 @@ class MainActivity : AppCompatActivity() {
                 mediaPlaybackRequiresUserGesture = false
                 cacheMode = WebSettings.LOAD_NO_CACHE
                 useWideViewPort = true
-                loadWithOverviewMode = false
+                loadWithOverviewMode = true
                 builtInZoomControls = false
                 displayZoomControls = false
             }
